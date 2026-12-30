@@ -1,0 +1,6 @@
+[package]
+name = "jwt_tokens"
+
+[dependencies]
+jwt = { path = "../.." }
+crypto = { path = "../../../crypto" }

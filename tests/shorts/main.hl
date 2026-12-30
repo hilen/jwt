@@ -1,0 +1,34 @@
+import std { file system }
+Claims { iss: Text exp: I64 }
+
+main {
+    private = capture("openssl", ["genpkey" "-algorithm" "EC" "-pkeyopt" "ec_paramgen_curve:P-256"])?
+    if private.code != 0 {
+        exit(1)
+    }
+    file = temp_path(false)?
+    write_file(file, private.output)?
+    public = capture("openssl", ["pkey" "-in" file "-pubout"])?
+    remove_file(file)?
+    if public.code != 0 {
+        exit(1)
+    }
+    token = jwt.sign(Claims { iss: "issuer" exp: 60 }, "test", private.output)?
+    result: Claims = jwt.verify<Claims>(token, public.output, 59)?
+    if result.iss != "issuer" {
+        exit(1)
+    }
+    jwt.verify<Claims>(token, public.output, 60) {
+        Ok(_) exit(1)
+        Err(_) {}
+    }
+    jwt.verify<Claims>(token + "x", public.output, 59) {
+        Ok(_) exit(1)
+        Err(_) {}
+    }
+    seed_bytes = crypto.secure_bytes(32)?
+    signed = jwt.sign_ed25519(Claims { iss: "example" exp: 60 }, "test", seed_bytes)?
+    if jwt.verify_ed25519<Claims>(signed, crypto.ed25519_public(seed_bytes)?, 59)?.iss != "example" {
+        exit(1)
+    }
+}
