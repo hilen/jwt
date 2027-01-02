@@ -2,5 +2,5 @@
 name = "jwt_tokens"
 
 [dependencies]
-jwt = { path = "../.." }
-crypto = { path = "../../../crypto" }
+jwt = "0.1.5"
+crypto = "1.1.6"
